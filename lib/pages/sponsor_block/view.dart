@@ -2,7 +2,6 @@ import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block.dart';
-import 'package:PiliPlus/http/sponsor_block_server.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
 import 'package:PiliPlus/models_new/sponsor_block/block_server.dart';
@@ -74,7 +73,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   }
 
   Future<void> _loadServerList() async {
-    _blockServerList.value = await SponsorBlockServer.getServerList();
+    _blockServerList.value = await SponsorBlock.getServerList();
   }
 
   Widget _blockLimitItem(
@@ -323,13 +322,6 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         onTap: () async {
           final result = await showDialog<String>(
             context: context,
-            // builder: (context) => SelectDialog<String>(
-            //   title: '选择服务器地址',
-            //   value: _blockServer,
-            //   values: _blockServerList.map(
-            //     (server) => (server.provider, server.url),
-            //   ),
-            // ),
             builder: (context) => Obx(() {
               final servers = _blockServerList.value.dataOrNull ?? [];
               final values = [

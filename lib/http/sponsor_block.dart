@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block_api.dart';
 import 'package:PiliPlus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
+import 'package:PiliPlus/models_new/sponsor_block/block_server.dart';
 import 'package:PiliPlus/models_new/sponsor_block/segment_item.dart';
 import 'package:PiliPlus/models_new/sponsor_block/user_info.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -52,6 +54,29 @@ abstract final class SponsorBlock {
   }
 
   static String _api(String url) => '$blockServer/api/$url';
+
+  static Future<LoadingState<List<BlockServer>>> getServerList() async {
+    try {
+      final res = await Request().get(
+        HttpString.sponsorBlockServerListUrl,
+        options: Options(
+          followRedirects: true,
+        ),
+      );
+      return res.statusCode == 200
+          ? Success([
+              for (final e in jsonDecode(res.data as String)['servers'] as List)
+                BlockServer.fromJson(e),
+            ])
+          : Error('获取服务器列表失败: ${res.data}');
+    } on DioException catch (e) {
+      return Error('获取服务器列表失败：${e.message}');
+    } on FormatException {
+      return const Error('服务器列表格式错误');
+    } catch (e) {
+      return Error('获取服务器列表失败：$e');
+    }
+  }
 
   static Future<LoadingState<List<SegmentItemModel>>> getSkipSegments({
     required String bvid,
