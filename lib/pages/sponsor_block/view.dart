@@ -32,7 +32,7 @@ class SponsorBlockPage extends StatefulWidget {
 }
 
 class _SponsorBlockPageState extends State<SponsorBlockPage> {
-  final _url = 'https://github.com/hanydd/BilibiliSponsorBlock';
+  final _url = 'https://github.com/BilibiliSponsorBlock';
   final _textController = TextEditingController();
   double _blockLimit = Pref.blockLimit;
   final _blockSettings = Pref.blockSettings;
@@ -62,7 +62,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   }
 
   Future<void> _checkServerStatus() async {
-    _serverStatus.value = (await SponsorBlock.uptimeStatus()).isSuccess;
+    _serverStatus.value = (await SponsorBlock.readyStatus()).isSuccess;
   }
 
   Future<void> _getUserInfo() async {
@@ -313,6 +313,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   );
 
   Widget _blockServerItem(
+    ThemeData theme,
     TextStyle titleStyle,
     TextStyle subTitleStyle,
   ) => Builder(
@@ -501,7 +502,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           ),
           sliverDivider,
           SliverToBoxAdapter(
-            child: _blockServerItem(titleStyle, subTitleStyle),
+            child: _blockServerItem(theme, titleStyle, subTitleStyle),
           ),
           dividerL,
           SliverToBoxAdapter(child: _aboutItem(titleStyle, subTitleStyle)),

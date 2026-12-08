@@ -115,6 +115,20 @@ abstract final class SponsorBlock {
     return getErrMsg(res);
   }
 
+  static Future<LoadingState<void>> readyStatus() async {
+    final res = await Request().get(
+      _api(SponsorBlockApi.readyStatus),
+      options: options,
+    );
+    if (res.statusCode == 200 && res.data == 'OK') {
+      return const Success(null);
+    } else if (res.statusCode == 200 &&
+        res.data.jsonDecode()?['status'] == 'OK') {
+      return const Success(null);
+    }
+    return getErrMsg(res);
+  }
+
   static Future<LoadingState<UserInfo>> userInfo(
     List<String> query, {
     String? userId,

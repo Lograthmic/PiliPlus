@@ -6,4 +6,5 @@ abstract final class SponsorBlockApi {
 
   static const String userInfo = 'userInfo';
   static const String uptimeStatus = 'status/uptime';
+  static const String readyStatus = 'ready';
 }
