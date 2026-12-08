@@ -1,12 +1,14 @@
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block.dart';
+import 'package:PiliPlus/http/sponsor_block_server.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
+import 'package:PiliPlus/models_new/sponsor_block/block_server.dart';
 import 'package:PiliPlus/models_new/sponsor_block/user_info.dart';
 import 'package:PiliPlus/pages/setting/slide_color_picker.dart';
+import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -38,6 +40,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   String _userId = Pref.blockUserID;
   bool _blockToast = Pref.blockToast;
   String _blockServer = Pref.blockServer;
+  final _blockServerList = LoadingState<List<BlockServer>>.loading().obs;
   bool _blockTrack = Pref.blockTrack;
   final _serverStatus = Rxn<bool>();
   final _userInfo = LoadingState<UserInfo>.loading().obs;
@@ -49,6 +52,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     super.initState();
     _checkServerStatus();
     _getUserInfo();
+    _loadServerList();
   }
 
   @override
@@ -67,6 +71,10 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       'minutesSaved',
       'segmentCount',
     ], userId: _userId);
+  }
+
+  Future<void> _loadServerList() async {
+    _blockServerList.value = await SponsorBlockServer.getServerList();
   }
 
   Widget _blockLimitItem(
@@ -305,64 +313,46 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   );
 
   Widget _blockServerItem(
-    ThemeData theme,
     TextStyle titleStyle,
     TextStyle subTitleStyle,
   ) => Builder(
     builder: (context) {
       return ListTile(
         dense: true,
-        onTap: () {
-          _textController.text = _blockServer;
-          showDialog(
+        onTap: () async {
+          final result = await showDialog<String>(
             context: context,
-            builder: (_) => AlertDialog(
-              title: Text('服务器地址', style: titleStyle),
-              content: TextFormField(
-                keyboardType: TextInputType.url,
-                controller: _textController,
-                autofocus: true,
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Get.back();
-                    _blockServer = HttpString.sponsorBlockBaseUrl;
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: const Text('重置'),
-                ),
-                TextButton(
-                  onPressed: Get.back,
-                  child: Text(
-                    '取消',
-                    style: TextStyle(
-                      color: theme.colorScheme.outline,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Get.back();
-                    _blockServer = _textController.text;
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
-                    _checkServerStatus();
-                    _getUserInfo();
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: const Text('确定'),
-                ),
-              ],
-            ),
+            // builder: (context) => SelectDialog<String>(
+            //   title: '选择服务器地址',
+            //   value: _blockServer,
+            //   values: _blockServerList.map(
+            //     (server) => (server.provider, server.url),
+            //   ),
+            // ),
+            builder: (context) => Obx(() {
+              final servers = _blockServerList.value.dataOrNull ?? [];
+              final values = [
+                for (final server in servers) (server.url, server.provider),
+              ];
+              return SelectDialog(
+                title: '选择服务器地地址',
+                value: _blockServer,
+                values: values,
+              );
+            }),
           );
+          if (result == null) return;
+          _blockServer = result;
+          setState(() {
+            _blockServer = result;
+          });
+          _checkServerStatus();
+          setting.put(SettingBoxKey.blockServer, _blockServer);
+          AccountManager.blockServer = _blockServer;
+          _checkServerStatus();
+          _getUserInfo();
         },
-        title: Text(
-          '服务器地址',
-          style: titleStyle,
-        ),
+        title: Text('服务器地址', style: titleStyle),
         subtitle: Text(
           _blockServer,
           style: subTitleStyle,
@@ -511,7 +501,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           ),
           sliverDivider,
           SliverToBoxAdapter(
-            child: _blockServerItem(theme, titleStyle, subTitleStyle),
+            child: _blockServerItem(titleStyle, subTitleStyle),
           ),
           dividerL,
           SliverToBoxAdapter(child: _aboutItem(titleStyle, subTitleStyle)),

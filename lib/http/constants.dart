@@ -15,4 +15,7 @@ abstract final class HttpString {
   static const String mallBaseUrl = 'https://mall.bilibili.com';
 
   static const String sponsorBlockBaseUrl = 'https://www.bsbsb.top';
+  static const String sponsorBlockServerListUrl =
+      'https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/data/servers.json';
+  static const String ghProxyUrl = 'https://ghproxy.com/';
 }
